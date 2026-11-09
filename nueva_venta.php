@@ -248,7 +248,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             try {
 
+                /*
+                |--------------------------------------------------------------------------
+                | VALIDAR Y BLOQUEAR LA CAJA ABIERTA DEL CAJERO
+                |--------------------------------------------------------------------------
+                */
 
+                $sqlCaja = "
+                    SELECT id_caja
+                    FROM caja
+                    WHERE id_cajero = ?
+                      AND estado = 'ABIERTA'
+                    LIMIT 1
+                    FOR UPDATE
+                ";
+
+                $stmtCaja = mysqli_prepare($conexion, $sqlCaja);
+
+                if (!$stmtCaja) {
+                    throw new Exception('No se pudo preparar la consulta de caja.');
+                }
+
+                mysqli_stmt_bind_param($stmtCaja, 'i', $idCajero);
+
+                if (!mysqli_stmt_execute($stmtCaja)) {
+                    mysqli_stmt_close($stmtCaja);
+                    throw new Exception('No se pudo validar la caja abierta.');
+                }
+
+                $resultadoCaja = mysqli_stmt_get_result($stmtCaja);
+                $cajaActiva = mysqli_fetch_assoc($resultadoCaja);
+                mysqli_stmt_close($stmtCaja);
+
+                if (!$cajaActiva) {
+                    throw new Exception(
+                        'No tienes una caja abierta. Debes abrir caja antes de registrar ventas.'
+                    );
+                }
+
+                $idCaja = (int)$cajaActiva['id_caja'];
 
                 /*
 
@@ -888,6 +926,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         id_usuario,
 
+                        id_caja,
+
                         subtotal,
 
                         impuestos,
@@ -907,6 +947,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     VALUES (
 
                         0,
+
+                        ?,
 
                         ?,
 
@@ -962,9 +1004,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $stmtFactura,
 
-                    'iddddss',
+                    'iiddddss',
 
                     $idUsuario,
+
+                    $idCaja,
 
                     $subtotalVenta,
 
