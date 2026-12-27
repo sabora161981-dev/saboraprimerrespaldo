@@ -1,144 +1,262 @@
+
 <?php
 session_start();
 
-// Verificar si existe una sesión iniciada
-if (!isset($_SESSION['correo'])) {
+// ==========================================
+// 1. VALIDACIÓN DE SESIÓN
+// ==========================================
+
+if (
+    !isset($_SESSION['correo']) ||
+    !isset($_SESSION['rol'])
+) {
     header("Location: Administrador.html");
     exit();
 }
 
-// Verificar que el usuario sea administrador
-if (strtolower($_SESSION['rol']) != "administrador") {
+// ==========================================
+// 2. VALIDACIÓN DEL ROL
+// ==========================================
+
+if (strtolower(trim($_SESSION['rol'])) !== "administrador") {
     header("Location: Cliente.html");
     exit();
 }
+
+// ==========================================
+// 3. PROTECCIÓN DE DATOS DE SALIDA
+// ==========================================
+
+function escapar($valor) {
+    return htmlspecialchars(
+        (string)($valor ?? ''),
+        ENT_QUOTES,
+        'UTF-8'
+    );
+}
+
+$nombre = escapar($_SESSION['nombre'] ?? '');
+$apellido = escapar($_SESSION['apellido'] ?? '');
+$correo = escapar($_SESSION['correo'] ?? '');
+$rol = escapar(ucfirst($_SESSION['rol']));
 ?>
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Panel Administrador - Sabora</title>
+
+<title>Panel Administrador - SABORA</title>
 
 <style>
 
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Segoe UI',sans-serif;
+/* ==========================================
+   CONFIGURACIÓN GENERAL
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
 }
 
-body{
-    background:#efe7e2;
+body {
+    background: #efe7e2;
+    color: #333;
 }
 
-header{
-    background:#ff6b35;
-    color:white;
-    padding:20px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
+/* ==========================================
+   ENCABEZADO
+========================================== */
+
+header {
+    background: #ff6b35;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
-header h1{
-    font-size:30px;
+header h1 {
+    font-size: 30px;
 }
 
-.usuario{
-    text-align:right;
-    font-size:15px;
+.usuario {
+    text-align: right;
+    font-size: 15px;
+    line-height: 1.6;
 }
 
-.container{
-    width:90%;
-    max-width:1200px;
-    margin:40px auto;
+/* ==========================================
+   CONTENEDOR PRINCIPAL
+========================================== */
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
 }
 
-.tarjeta{
-    background:white;
-    border-radius:15px;
-    padding:30px;
-    box-shadow:0 5px 15px rgba(0,0,0,.1);
-    margin-bottom:30px;
+/* ==========================================
+   TARJETA DE BIENVENIDA
+========================================== */
+
+.tarjeta {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.1);
+    margin-bottom: 30px;
 }
 
-.tarjeta h2{
-    color:#ff7a3d;
-    margin-bottom:20px;
+.tarjeta h2 {
+    color: #ff7a3d;
+    margin-bottom: 20px;
 }
 
-.tarjeta p{
-    margin:10px 0;
-    font-size:17px;
+.tarjeta p {
+    margin: 10px 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
 }
 
-.menu{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:20px;
+/* ==========================================
+   MENÚ DE OPCIONES
+========================================== */
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(240px, 1fr)
+    );
+    gap: 20px;
 }
 
-.opcion{
-    background:white;
-    border-radius:15px;
-    padding:25px;
-    text-align:center;
-    box-shadow:0 5px 15px rgba(0,0,0,.1);
-    transition:.3s;
+.opcion {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,.1);
+    transition: transform .3s ease, box-shadow .3s ease;
 }
 
-.opcion:hover{
-    transform:translateY(-5px);
+.opcion:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.15);
 }
 
-.opcion h3{
-    color:#ff7a3d;
-    margin-bottom:15px;
+.opcion h3 {
+    color: #ff7a3d;
+    margin-bottom: 15px;
 }
 
-.opcion p{
-    color:#555;
-    font-size:15px;
-    margin-bottom:20px;
+.opcion p {
+    color: #555;
+    font-size: 15px;
+    margin-bottom: 20px;
+    min-height: 40px;
 }
 
-.opcion a{
-    text-decoration:none;
-    color:white;
-    background:#ff7a3d;
-    padding:10px 20px;
-    border-radius:8px;
-    display:inline-block;
+.opcion a {
+    text-decoration: none;
+    color: white;
+    background: #ff7a3d;
+    padding: 10px 20px;
+    border-radius: 8px;
+    display: inline-block;
+    transition: background .3s ease;
 }
 
-.opcion a:hover{
-    background:#e5672f;
+.opcion a:hover {
+    background: #e5672f;
 }
 
-.logout{
-    text-align:center;
-    margin-top:40px;
+/* ==========================================
+   CERRAR SESIÓN
+========================================== */
+
+.logout {
+    text-align: center;
+    margin-top: 40px;
 }
 
-.logout a{
-    background:#ff6b35;
-    color:white;
-    text-decoration:none;
-    padding:12px 35px;
-    border-radius:10px;
+.logout a {
+    background: #ff6b35;
+    color: white;
+    text-decoration: none;
+    padding: 12px 35px;
+    border-radius: 10px;
+    display: inline-block;
+    transition: background .3s ease;
 }
 
-.logout a:hover{
-    background:#ff6b35;
+.logout a:hover {
+    background: #e85a2a;
+}
 
-footer{
-    text-align:center;
-    margin:40px;
-    color:#666;
+/* ==========================================
+   PIE DE PÁGINA
+========================================== */
+
+footer {
+    text-align: center;
+    margin: 40px 15px;
+    color: #666;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   RESPONSIVIDAD
+========================================== */
+
+@media (max-width: 600px) {
+
+    header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .usuario {
+        text-align: center;
+    }
+
+    .container {
+        width: 94%;
+        margin: 25px auto;
+    }
+
+    .tarjeta {
+        padding: 20px;
+    }
+
+    .tarjeta p {
+        font-size: 15px;
+    }
+
+    .menu {
+        grid-template-columns: 1fr;
+    }
+
+    .opcion {
+        padding: 22px;
+    }
+
+    .logout a {
+        width: 100%;
+        max-width: 280px;
+    }
+
 }
 
 </style>
@@ -147,6 +265,10 @@ footer{
 
 <body>
 
+<!-- ==========================================
+     ENCABEZADO
+========================================== -->
+
 <header>
 
     <h1>SABORA</h1>
@@ -154,138 +276,175 @@ footer{
     <div class="usuario">
 
         <strong>
-            <?php echo $_SESSION['nombre']." ".$_SESSION['apellido']; ?>
-        </strong><br>
+            <?php echo $nombre . ' ' . $apellido; ?>
+        </strong>
 
-        <?php echo $_SESSION['correo']; ?><br>
+        <br>
+
+        <?php echo $correo; ?>
+
+        <br>
 
         Rol:
-        <strong><?php echo ucfirst($_SESSION['rol']); ?></strong>
+        <strong><?php echo $rol; ?></strong>
 
     </div>
 
 </header>
 
-<div class="container">
+<!-- ==========================================
+     CONTENIDO PRINCIPAL
+========================================== -->
 
-<div class="tarjeta">
+<main class="container">
 
-<h2>Bienvenido al Panel del Administrador</h2>
+    <section class="tarjeta">
 
-<p><strong>Nombre:</strong> <?php echo $_SESSION['nombre']; ?></p>
+        <h2>Bienvenido al Panel del Administrador</h2>
 
-<p><strong>Apellido:</strong> <?php echo $_SESSION['apellido']; ?></p>
+        <p>
+            <strong>Nombre:</strong>
+            <?php echo $nombre; ?>
+        </p>
 
-<p><strong>Correo:</strong> <?php echo $_SESSION['correo']; ?></p>
+        <p>
+            <strong>Apellido:</strong>
+            <?php echo $apellido; ?>
+        </p>
 
-<p><strong>Rol:</strong> <?php echo ucfirst($_SESSION['rol']); ?></p>
+        <p>
+            <strong>Correo:</strong>
+            <?php echo $correo; ?>
+        </p>
 
-</div>
+        <p>
+            <strong>Rol:</strong>
+            <?php echo $rol; ?>
+        </p>
 
-<div class="menu">
+    </section>
 
-<div class="opcion">
+    <!-- ======================================
+         MENÚ ADMINISTRATIVO
+    ======================================= -->
 
-<h3>👥 Usuarios</h3>
+    <section class="menu">
 
-<p>Administrar usuarios registrados.</p>
+        <div class="opcion">
 
-<a href="usuarios.php">Gestionar</a>
+            <h3>👥 Usuarios</h3>
 
-</div>
+            <p>Administrar usuarios registrados.</p>
 
-<div class="opcion">
+            <a href="usuarios.php">Gestionar</a>
 
-<h3>🍔 Productos</h3>
+        </div>
 
-<p>Registrar, editar y eliminar productos.</p>
+        <div class="opcion">
 
-<a href="productos.php">Administrar</a>
+            <h3>🍔 Productos</h3>
 
-</div>
+            <p>Registrar, editar y eliminar productos.</p>
 
-<div class="opcion">
+            <a href="productos.php">Administrar</a>
 
-<h3>📦 Inventario</h3>
+        </div>
 
-<p>Control de existencias e inventario.</p>
+        <div class="opcion">
 
-<a href="inventario.php">Ingresar</a>
+            <h3>📦 Inventario</h3>
 
-</div>
+            <p>Control de existencias e inventario.</p>
 
-<div class="opcion">
+            <a href="inventario.php">Ingresar</a>
 
-<h3>🛒 Pedidos</h3>
+        </div>
 
-<p>Administrar pedidos realizados.</p>
+        <div class="opcion">
 
-<a href="pedidos_admin.php">Consultar</a>
-</div>
+            <h3>🛒 Pedidos</h3>
 
-<div class="opcion">
+            <p>Administrar pedidos realizados.</p>
 
-<h3>💵 Ventas</h3>
+            <a href="pedidos_admin.php">Consultar</a>
 
-<p>Consultar historial de ventas.</p>
+        </div>
 
-<a href="ventas.php">Ver Ventas</a>
+        <div class="opcion">
 
-</div>
+            <h3>💵 Ventas</h3>
 
-<div class="opcion">
+            <p>Consultar historial de ventas.</p>
 
-<h3>📊 Reportes</h3>
+            <a href="ventas.php">Ver Ventas</a>
 
-<p>Generar reportes administrativos.</p>
+        </div>
 
-<a href="reportes.php">Generar</a>
+        <div class="opcion">
 
-</div>
+            <h3>📊 Reportes</h3>
 
-<div class="opcion">
+            <p>Generar reportes administrativos.</p>
 
-<h3>⚙ Configuración</h3>
+            <a href="reportes.php">Generar</a>
 
-<p>Configurar parámetros del sistema.</p>
+        </div>
 
-<a href="configuracion.php">Abrir</a>
+        <div class="opcion">
 
-</div>
+            <h3>⚙️ Configuración</h3>
 
-<div class="opcion">
+            <p>Configurar parámetros del sistema.</p>
 
-<h3>👤 Mi Perfil</h3>
+            <a href="configuracion.php">Abrir</a>
 
-<p>Actualizar información personal.</p>
+        </div>
 
-<a href="perfil_admin.php">Actualizar</a>
+        <div class="opcion">
 
-</div>
+            <h3>👤 Mi Perfil</h3>
 
-</div>
+            <p>Actualizar información personal.</p>
 
-<div class="logout">
+            <a href="perfil_admin.php">Actualizar</a>
 
-<a href="logout.php">
+        </div>
 
-Cerrar Sesión
+    </section>
 
-</a>
+    <!-- ======================================
+         CERRAR SESIÓN
+    ======================================= -->
 
-</div>
+    <div class="logout">
 
-</div>
+        <a href="logout.php">
+            Cerrar Sesión
+        </a>
 
-<footer style="text-align:center; color:#666; margin:40px; font-size:15px;">
+    </div>
 
+</main>
 
-Sistema de Gestión Restaurante <strong>Sabora</strong><br>
+<!-- ==========================================
+     PIE DE PÁGINA
+========================================== -->
 
-Panel exclusivo para Administradores.<br>
+<footer>
+
+    Sistema de Gestión Restaurante
+    <strong>SABORA</strong>
+
+    <br>
+
+    Panel exclusivo para Administradores.
+
+    <br>
+
     &copy; 2026 - Todos los derechos reservados.
 
 </footer>
 
 </body>
+
 </html>

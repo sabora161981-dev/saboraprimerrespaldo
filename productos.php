@@ -267,7 +267,6 @@ if (!$resultado && $error === '') {
 <body>
 <div class="contenedor">
 <h1>🍔 Gestión de Productos</h1>
-
 <div class="barra">
 <a href="<?= $esAdmin ? 'Administrador.php' : 'Cajero.php' ?>" class="volver">← Volver</a>
 <?php if ($esAdmin): ?>
